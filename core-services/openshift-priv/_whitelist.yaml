@@ -236,3 +236,8 @@ whitelist:
     - vector
   app-sre:
     - deployment-validation-operator
+# preserve lists openshift-priv repositories whose ci-operator configuration is
+# maintained by hand. ci-operator-config-mirror does not delete them.
+# Requires ci-tools preserve support (openshift/ci-tools#5550) deployed first.
+preserve:
+  - release
