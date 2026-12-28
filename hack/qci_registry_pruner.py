@@ -96,8 +96,8 @@ import urllib.request
 import subprocess
 import logging
 import base64
-from typing import Optional, Set, Dict, List
-from datetime import datetime
+from typing import Optional, Set, Dict, List, Tuple
+from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor
 
 QUAY_OAUTH_TOKEN_ENV_NAME = "QUAY_OAUTH_TOKEN"
@@ -131,6 +131,107 @@ remove_rc_payload_match = re.compile(rf"^{re.escape(REMOVE_RC_PAYLOAD_PREFIX)}(?
 
 # Match component preservation tags like "rc_payload__4.4.0-0.nightly-s390x-2021-03-16-171946__component__etcd"
 rc_payload_component_match = re.compile(rf"^{re.escape(RC_PAYLOAD_PREFIX)}(?P<version>.+){re.escape(COMPONENT_INFIX)}(?P<component>.+)$")
+
+# Durable list-resume marker stored in the repository. Encodes the last
+# successfully paginated tag so the next run can continue without re-listing
+# from the beginning (listing alone can exceed the job's 12h timeout).
+CHECKPOINT_TAG_PREFIX = "pruner_list_ckpt__"
+checkpoint_tag_match = re.compile(rf"^{re.escape(CHECKPOINT_TAG_PREFIX)}(?P<encoded>.+)$")
+
+
+def encode_checkpoint_tag(last_tag: str) -> str:
+    encoded = base64.urlsafe_b64encode(last_tag.encode('utf-8')).decode('ascii').rstrip('=')
+    return f"{CHECKPOINT_TAG_PREFIX}{encoded}"
+
+
+def decode_checkpoint_tag(tag_name: str) -> Optional[str]:
+    match = checkpoint_tag_match.match(tag_name)
+    if not match:
+        return None
+    encoded = match.group('encoded')
+    padding = '=' * (-len(encoded) % 4)
+    try:
+        return base64.urlsafe_b64decode(encoded + padding).decode('utf-8')
+    except Exception:  # pylint: disable=broad-except
+        logging.exception('Failed to decode checkpoint tag %s', tag_name)
+        return None
+
+
+def load_checkpoint_from_file(path: str) -> Optional[str]:
+    if not path or not os.path.exists(path):
+        return None
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            value = f.read().strip()
+        return value or None
+    except Exception:  # pylint: disable=broad-except
+        logging.exception('Failed to read checkpoint file %s', path)
+        return None
+
+
+def save_checkpoint_to_file(path: str, last_tag: str) -> None:
+    if not path:
+        return
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(last_tag)
+    logging.info('Wrote list checkpoint %r to %s', last_tag, path)
+
+
+def load_checkpoint_from_quay(repository: str, token: str) -> Tuple[Optional[str], List[str]]:
+    """Return (last_tag, checkpoint_tag_names) using Quay's filtered tag API."""
+    filter_value = urllib.request.quote(f"like:{CHECKPOINT_TAG_PREFIX}")
+    url = f"https://quay.io/api/v1/repository/{repository}/tag/?filter_tag_name={filter_value}&limit=50"
+    headers = {"Authorization": f"Bearer {token}"}
+    request = urllib.request.Request(url, method='GET')
+    for key, value in headers.items():
+        request.add_header(key, value)
+    try:
+        with urllib.request.urlopen(request) as response:
+            data = json.loads(response.read())
+    except Exception:  # pylint: disable=broad-except
+        logging.exception('Failed to load list checkpoint from Quay')
+        return None, []
+
+    checkpoint_tags = [t.get('name', '') for t in data.get('tags', []) if t.get('name')]
+    last_tag = None
+    for name in checkpoint_tags:
+        decoded = decode_checkpoint_tag(name)
+        if decoded:
+            last_tag = decoded
+            break
+    return last_tag, checkpoint_tags
+
+
+def save_checkpoint_to_quay(repository: str, token: str, last_tag: str, manifest_digest: str,
+                            existing_checkpoint_tags: List[str]) -> List[str]:
+    """Persist last_tag as a Quay marker tag; replace any prior checkpoint tags."""
+    new_tag = encode_checkpoint_tag(last_tag)
+    if not create_tag(repository, new_tag, manifest_digest, token):
+        logging.error('Failed to create checkpoint tag %s', new_tag)
+        return existing_checkpoint_tags
+
+    logging.info('Wrote list checkpoint %r as Quay tag %s', last_tag, new_tag)
+    remaining = [new_tag]
+    for old in existing_checkpoint_tags:
+        if old == new_tag:
+            continue
+        if delete_tag(repository, old, token):
+            logging.info('Removed stale checkpoint tag %s', old)
+        else:
+            remaining.append(old)
+            logging.error('Failed to remove stale checkpoint tag %s', old)
+    return remaining
+
+
+def clear_checkpoint_in_quay(repository: str, token: str, existing_checkpoint_tags: List[str]) -> None:
+    for old in existing_checkpoint_tags:
+        if delete_tag(repository, old, token):
+            logging.info('Cleared checkpoint tag %s after full list pass', old)
+        else:
+            logging.error('Failed to clear checkpoint tag %s', old)
 
 
 def create_tag(repository: str, tag: str, manifest_digest: str, token: str):
@@ -400,9 +501,34 @@ def run(args, start_time):  # pylint: disable=too-many-statements,redefined-oute
 
     confirm = args.confirm
     ttl_days = args.ttl_days
+    checkpoint_file = args.checkpoint_file
+    if not checkpoint_file:
+        artifact_dir = os.getenv('ARTIFACT_DIR') or os.getenv('ARTIFACTS')
+        if artifact_dir:
+            checkpoint_file = os.path.join(artifact_dir, 'qci-pruner-list-checkpoint.txt')
+
+    max_runtime = timedelta(seconds=args.max_runtime_seconds) if args.max_runtime_seconds > 0 else None
+    deadline = start_time + max_runtime if max_runtime else None
 
     last_tag = None
+    if args.start_after:
+        last_tag = args.start_after
+        logging.info('Resuming tag listing after %r (--start-after)', last_tag)
+
+    quay_checkpoint_tags: List[str] = []
+    if last_tag is None and not args.ignore_checkpoint:
+        file_checkpoint = load_checkpoint_from_file(checkpoint_file) if checkpoint_file else None
+        quay_checkpoint, quay_checkpoint_tags = load_checkpoint_from_quay(QUAY_CI_REPO, token)
+        if file_checkpoint:
+            last_tag = file_checkpoint
+            logging.info('Resuming tag listing after %r (checkpoint file)', last_tag)
+        elif quay_checkpoint:
+            last_tag = quay_checkpoint
+            logging.info('Resuming tag listing after %r (Quay checkpoint tag)', last_tag)
+
     has_more = True
+    incomplete_pass = False
+    checkpoint_digest = None
 
     prune_target_tags = set()
     tag_count = 0
@@ -419,6 +545,11 @@ def run(args, start_time):  # pylint: disable=too-many-statements,redefined-oute
     delete_futures = []  # List of futures
 
     while has_more:
+        if deadline and datetime.now() >= deadline:
+            logging.warning('Reached max runtime before finishing tag list; saving checkpoint and stopping listing')
+            incomplete_pass = True
+            break
+
         retries = 5
         while True:
             try:
@@ -436,6 +567,9 @@ def run(args, start_time):  # pylint: disable=too-many-statements,redefined-oute
         for tag in tags:
             tag_count += 1
             image_tag = tag['name']
+
+            if checkpoint_tag_match.match(image_tag):
+                continue
 
             if tag_count % mod_by == 0:
                 mod_by = min(mod_by * 2, 1000)
@@ -493,8 +627,32 @@ def run(args, start_time):  # pylint: disable=too-many-statements,redefined-oute
         # Update last_tag for keyset pagination (use the last tag name from current batch)
         if tags:
             last_tag = tags[-1]['name']
+            if checkpoint_digest is None:
+                checkpoint_digest = get_tag_manifest_digest(QUAY_CI_REPO, last_tag, token)
         else:
             has_more = False
+
+    if incomplete_pass and last_tag:
+        if checkpoint_file:
+            save_checkpoint_to_file(checkpoint_file, last_tag)
+        if confirm:
+            if checkpoint_digest is None:
+                checkpoint_digest = get_tag_manifest_digest(QUAY_CI_REPO, last_tag, token)
+            if checkpoint_digest:
+                quay_checkpoint_tags = save_checkpoint_to_quay(
+                    QUAY_CI_REPO, token, last_tag, checkpoint_digest, quay_checkpoint_tags)
+            else:
+                logging.error('Could not determine manifest digest for checkpoint tag %r', last_tag)
+        else:
+            logging.info('Would save list checkpoint after %r', last_tag)
+    elif not incomplete_pass and not has_more:
+        if checkpoint_file and os.path.exists(checkpoint_file):
+            os.remove(checkpoint_file)
+            logging.info('Cleared checkpoint file after complete list pass')
+        if confirm and quay_checkpoint_tags:
+            clear_checkpoint_in_quay(QUAY_CI_REPO, token, quay_checkpoint_tags)
+        elif quay_checkpoint_tags:
+            logging.info('Would clear %d Quay checkpoint tag(s) after complete list pass', len(quay_checkpoint_tags))
 
     # Wait for all prune delete operations to complete
     prune_success_count = 0
@@ -587,6 +745,7 @@ def run(args, start_time):  # pylint: disable=too-many-statements,redefined-oute
     finish_time = datetime.now()
     logging.info('Duration: %s', finish_time - start_time)
     logging.info('Total tags scanned: %d', tag_count)
+    logging.info('Incomplete list pass: %s', incomplete_pass)
     logging.info('Tags targeted for pruning: %d', len(prune_target_tags))
     if confirm:
         logging.info('Tags successfully pruned: %d', prune_success_count)
@@ -614,6 +773,11 @@ if __name__ == '__main__':
     parser.add_argument('--token', type=str, help=f'quay.io oauth application token (or set {QUAY_OAUTH_TOKEN_ENV_NAME} environment variable)')
     parser.add_argument('--ttl-days', type=int, default=60, help='Only prune tags older than this (defaults to 60; -1 for all prunable tags)')
     parser.add_argument('--confirm', action='store_true', help='Actually delete and refresh tags')
+    parser.add_argument('--start-after', type=str, default='', help='Resume Docker Registry tag listing after this tag name')
+    parser.add_argument('--checkpoint-file', type=str, default='', help='Path to read/write list checkpoint (defaults to $ARTIFACT_DIR/qci-pruner-list-checkpoint.txt when set)')
+    parser.add_argument('--ignore-checkpoint', action='store_true', help='Do not load a previously saved list checkpoint')
+    parser.add_argument('--max-runtime-seconds', type=int, default=39600,
+                        help='Stop listing and save a checkpoint before this many seconds (default 11h; 0 disables)')
 
     run(parser.parse_args(), start_time)
     sys.exit(0)

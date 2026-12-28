@@ -3563,6 +3563,7 @@ periodics:
     containers:
     - args:
       - --confirm
+      - --max-runtime-seconds=39600
       command:
       - ./qci_registry_pruner.py
       env:
