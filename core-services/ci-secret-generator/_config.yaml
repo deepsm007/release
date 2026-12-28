@@ -1,6 +1,6 @@
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ci $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster) $(service_account)
@@ -38,7 +38,7 @@
     - cluster-init
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ci $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster) $(service_account)
@@ -62,7 +62,7 @@
     - promotion-quay-tagger
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ci $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster) $(service_account)
@@ -79,7 +79,7 @@
     - rosa-z-stream-upgrade-controller
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ci $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster) $(service_account)
@@ -93,7 +93,7 @@
     - trt-aggregator-waiter
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ci $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster) $(service_account)
@@ -117,7 +117,7 @@
     - release-controller-ocp-multi-priv
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ci $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=release-controller-token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster) $(service_account)
@@ -131,7 +131,7 @@
     - release-controller
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ci $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0 | sed 's/^/serviceaccount:/' | base64
       -w 0
     name: token_$(service_account)_$(cluster)_reg_auth_value.txt
@@ -159,7 +159,7 @@
     - image-pusher
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ci $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster) $(service_account)
@@ -186,7 +186,7 @@
     - ci-chat-bot
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ci $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=ci-chat-bot-token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster) $(service_account)
@@ -200,7 +200,7 @@
     - ci-chat-bot
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ci $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster) $(service_account)
@@ -228,7 +228,7 @@
     - pod-scaler
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ship-status $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ship-status $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster) $(service_account)
@@ -257,7 +257,7 @@
     - component-monitor
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ship-status mcp-server --duration=2419200s --bound-object-kind=Secret
+      create token -n ship-status mcp-server --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0
     name: sa.mcp-server.$(cluster).token.txt
   item_name: ship-status-dash-mcp-server
@@ -266,7 +266,7 @@
     - core-ci
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ci $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster) $(service_account)
@@ -284,7 +284,7 @@
     - prow-controller-manager
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ci $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster) $(service_account)
@@ -299,7 +299,7 @@
     - hive
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token --namespace ci ci-monitoring --duration=2419200s --bound-object-kind=Secret
+      create token --namespace ci ci-monitoring --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   item_name: openshift-monitoring-credentials
@@ -312,7 +312,7 @@
     - ci-monitoring
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci $(service_account) --duration=2419200s --bound-object-kind=Secret
+      create token -n ci $(service_account) --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0
     name: sa.$(service_account).$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster) $(service_account)
@@ -342,7 +342,7 @@
     - app.ci
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n ci multi-arch-builder-controller --duration=2419200s --bound-object-kind=Secret
+      create token -n ci multi-arch-builder-controller --duration=50400s --bound-object-kind=Secret
       --bound-object-name=token-bound-object-0 | sed 's/^/serviceaccount:/' | base64
       -w 0
     name: token_multi-arch-builder-controller_$(cluster)_reg_auth_value.txt
@@ -386,7 +386,7 @@
     - app.ci
 - fields:
   - cmd: oc --kubeconfig /tmp/build-farm-credentials/sa.config-updater.$(cluster).config
-      create token -n rosa-cluster-lease rosa-cluster-lease-manager --duration=2419200s
+      create token -n rosa-cluster-lease rosa-cluster-lease-manager --duration=50400s
       --bound-object-kind=Secret --bound-object-name=rosa-cluster-lease-manager-token
     name: sa.rosa-cluster-lease-manager.$(cluster).token.txt
   - cmd: /usr/bin/oc_create_kubeconfig.sh /tmp/build-farm-credentials $(cluster)
