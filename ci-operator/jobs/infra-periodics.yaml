@@ -2285,6 +2285,7 @@ periodics:
       - --gsm-credentials-file=/etc/gcp-credentials/key.json
       - --gsm-project-config=/etc/gsm-config/gsm-project-config.yaml
       - --gsm-config=/etc/gsm-config/gsm-config.yaml
+      - --concurrency=16
       - --dry-run=false
       image: quay-proxy.ci.openshift.org/openshift/ci:ci_ci-secret-generator_latest
       imagePullPolicy: Always
