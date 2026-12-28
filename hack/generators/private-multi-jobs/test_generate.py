@@ -24,7 +24,6 @@ class PrivateMultiJobsTest(unittest.TestCase):
         )
         outputs = generator.generate(ROOT, config)
         output = [job for shard in outputs.values() for job in shard['periodics']]
-        self.assertEqual(len(output), 3)
         controller = json.loads(
             (
                 ROOT
@@ -32,14 +31,12 @@ class PrivateMultiJobsTest(unittest.TestCase):
             ).read_text(encoding='utf-8')
         )
         expected = {
-            controller['verify'][name]['prowJob']['name']
-            for name in (
-                'e2e-aws-ovn-multi-a-a',
-                'e2e-aws-ovn-multi-x-x',
-                'hypershift-e2e-aks-multi-x-ax',
-            )
+            test_config['prowJob']['name']
+            for test_config in controller['verify'].values()
+            if test_config.get('prowJob', {}).get('name', '').endswith('-priv')
         }
         self.assertEqual({job['name'] for job in output}, expected)
+        self.assertEqual(len(output), len(expected))
         for job in output:
             self.assertEqual(job['labels']['job-release'], '4.22')
             self.assertTrue(job['hidden'])
