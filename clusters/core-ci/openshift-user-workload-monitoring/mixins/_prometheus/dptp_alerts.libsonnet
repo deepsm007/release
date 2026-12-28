@@ -325,6 +325,32 @@ local infraJobAnnotations = {
         ],
       },
       {
+        // DPTP-1316: warn when a Boskos quota-slice type stays above 90% leased
+        // for 4h so capacity can be grown before acquire timeouts start failing jobs.
+        name: 'boskos-lease-capacity',
+        rules: [
+          {
+            alert: 'BoskosLeaseCapacityHigh',
+            expr: |||
+              (
+                sum by (type) (boskos_resources{state="leased",type=~".*-quota-slice"})
+                /
+                clamp_min(sum by (type) (boskos_resources{state!="other",type=~".*-quota-slice"}), 1)
+              ) > 0.9
+            |||,
+            'for': '4h',
+            labels: {
+              severity: 'warning',
+            },
+            annotations: {
+              ops_color: 'yellow',
+              ops_category: 'ci_platform',
+              message: 'Boskos lease type {{ $labels.type }} has been above 90%% utilization for more than 4 hours. Consider provisioning additional capacity or reducing job demand. See <https://ci-route-ci-grafana.apps.ci.l2s4.p1.openshiftapps.com/d/%s/cluster-pool-dashboard?orgId=1|Cluster Pool Dashboard>.' % $._config.grafanaDashboardIDs['clusterpool.json'],
+            },
+          }
+        ],
+      },
+      {
         name: 'http-probe',
         rules: [
           {
