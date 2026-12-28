@@ -22,7 +22,7 @@ help:
 
 all:  core services
 
-check: check-core check-services check-boskos check-labels check-cluster-profiles check-yaml-indentation check-validate-main-promotion
+check: check-core check-services check-boskos check-labels check-owners-aliases check-cluster-profiles check-yaml-indentation check-validate-main-promotion
 	@echo "Service config check: PASS"
 
 check-boskos:
@@ -32,6 +32,10 @@ check-boskos:
 check-labels: python-help
 	python3 hack/validate-labels.py
 	@echo "Labels config check: PASS"
+
+check-owners-aliases: python-help
+	python3 hack/validate-owners-aliases.py
+	@echo "OWNERS_ALIASES check: PASS"
 
 check-cluster-profiles:
 	$(SKIP_PULL) || $(CONTAINER_ENGINE) pull $(CONTAINER_ENGINE_OPTS) quay.io/openshift/ci-public:ci_check-cluster-profiles-config_latest
