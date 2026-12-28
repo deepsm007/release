@@ -1,10 +1,36 @@
 jobs:
-- source: ci-operator/jobs/openshift/multiarch/openshift-multiarch-main-periodics.yaml
-  output: ci-operator/jobs/openshift/multiarch/openshift-multiarch-main-private-periodics.yaml
-  names:
-  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-aws-ovn-multi-a-a
-  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-aws-ovn-multi-x-x
 - source: ci-operator/jobs/openshift/hypershift/openshift-hypershift-release-4.22-periodics.yaml
   output: ci-operator/jobs/openshift/hypershift/openshift-hypershift-release-4.22-private-periodics.yaml
   names:
   - periodic-ci-openshift-hypershift-release-4.22-periodics-e2e-aks-multi-x-ax
+  - periodic-ci-openshift-hypershift-release-4.22-periodics-e2e-aws-multi
+- source: ci-operator/jobs/openshift/multiarch/openshift-multiarch-main-periodics.yaml
+  output: ci-operator/jobs/openshift/multiarch/openshift-multiarch-main-private-periodics.yaml
+  names:
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-aws-ovn-multi-a-a
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-aws-ovn-multi-x-ax
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-aws-ovn-multi-x-x
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-aws-ovn-sno-multi-a-a
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-aws-ovn-techpreview-multi-a-a
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-aws-ovn-techpreview-serial-multi-a-a-1of3
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-aws-ovn-techpreview-serial-multi-a-a-2of3
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-aws-ovn-techpreview-serial-multi-a-a-3of3
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-aws-ovn-upgrade-multi-x-ax
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-azure-ovn-multi-a-a
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-azure-ovn-multi-x-ax
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-gcp-ovn-multi-a-a
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-gcp-ovn-multi-x-ax
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-ovn-serial-aws-multi-a-a-1of2
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-ovn-serial-aws-multi-a-a-2of2
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-serial-aws-ovn-multi-x-ax
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-upgrade-aws-ovn-multi-a-a
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-upgrade-aws-ovn-multi-x-x
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-upgrade-azure-ovn-multi-a-a
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-upgrade-azure-ovn-multi-x-ax
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-ocp-e2e-upgrade-gcp-ovn-multi-x-ax
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-upgrade-from-stable-4.21-ocp-e2e-aws-ovn-upgrade-multi-x-ax
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-upgrade-from-stable-4.21-ocp-e2e-upgrade-aws-ovn-multi-a-a
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-upgrade-from-stable-4.21-ocp-e2e-upgrade-azure-ovn-multi-a-a
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-upgrade-from-stable-4.21-ocp-e2e-upgrade-azure-ovn-multi-x-ax
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-upgrade-from-stable-4.21-ocp-e2e-upgrade-gcp-ovn-multi-a-a
+  - periodic-ci-openshift-multiarch-main-nightly-4.22-upgrade-from-stable-4.21-ocp-e2e-upgrade-gcp-ovn-multi-x-ax

@@ -1,6 +1,6 @@
 # Private multi-architecture verification jobs
 
-`config.yaml` selects the three 4.22 public jobs that have private multi release-controller references. `make jobs` copies their generated definitions into separate `*-private-periodics.yaml` shards in their existing job directories, appending `-priv` to each name.
+`config.yaml` selects all 4.22 public jobs referenced by the private multi release-controller verify graph. `make jobs` copies their generated definitions into separate `*-private-periodics.yaml` shards in their existing job directories, appending `-priv` to each name.
 
 The copies retain the public workflows, release dependencies, cluster profiles, and build clusters. They are hidden from public Deck and use the `origin-ci-private` artifact bucket and its credentials. They follow prowgen's `release_controller` convention (`@yearly` plus the release-controller label), instead of the public jobs' regular cadence, and public PR rehearsals are disabled.
 
