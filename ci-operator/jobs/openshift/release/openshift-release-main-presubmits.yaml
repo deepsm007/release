@@ -45,12 +45,13 @@ presubmits:
       - ./ci-operator/config
       - ./ci-operator/jobs
       - ./core-services/prow/02_config
+      - ./core-services/openshift-priv/_whitelist.yaml
       - ./hack/check-gh-automation.sh
     labels:
       pj-rehearse.openshift.io/can-be-rehearsed: "true"
     name: pull-ci-openshift-release-check-gh-automation
     rerun_command: /test check-gh-automation
-    run_if_changed: ^ci-operator/config/.*
+    run_if_changed: ^(ci-operator/config/.*|core-services/openshift-priv/_whitelist\.yaml)$
     spec:
       containers:
       - args:
